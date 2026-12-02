@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 
 type GardenItem = { id: string; name: string; type: 'Flower' | 'Plant'; subtitle: string; emoji: string; light: string; water: string };
 
@@ -16,6 +17,7 @@ const gardenItems: GardenItem[] = [
 ];
 
 export default function ExploreScreen() {
+  const router = useRouter();
   const [filter, setFilter] = useState<'All' | 'Flower' | 'Plant'>('All');
   const [query, setQuery] = useState('');
   const [saved, setSaved] = useState<string[]>([]);
@@ -75,6 +77,7 @@ export default function ExploreScreen() {
               <View style={styles.cardInfo}>
                 <Text style={styles.itemName}>{item.name}</Text>
                 <Text style={styles.itemSubtitle}>{item.subtitle}</Text>
+                <Pressable onPress={() => router.push(`/plant/${item.id}`)} style={styles.detailsButton}><Text style={styles.detailsButtonText}>View details  →</Text></Pressable>
                 <View style={styles.careLine}><Text style={styles.careIcon}>☀</Text><Text style={styles.careText}>{item.light}</Text></View>
                 <View style={styles.careLine}><Text style={styles.careIcon}>💧</Text><Text style={styles.careText}>{item.water}</Text></View>
               </View>
@@ -124,6 +127,8 @@ const styles = StyleSheet.create({
   cardInfo: { padding: 11 },
   itemName: { color: '#344536', fontSize: 14, fontWeight: '800' },
   itemSubtitle: { color: '#82977A', fontSize: 9, marginTop: 4, minHeight: 23 },
+  detailsButton: { backgroundColor: '#E8EDE3', borderRadius: 9, paddingVertical: 8, alignItems: 'center', marginTop: 10 },
+  detailsButtonText: { color: '#536B55', fontSize: 10, fontWeight: '800' },
   careLine: { flexDirection: 'row', alignItems: 'center', marginTop: 7 },
   careIcon: { width: 17, fontSize: 11 },
   careText: { flex: 1, color: '#536B55', fontSize: 9 },
