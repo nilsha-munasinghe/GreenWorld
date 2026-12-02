@@ -190,20 +190,35 @@ export default function NatureAtmosphere({
         </Animated.Text>
       )}
 
-      <Animated.Text
-        style={[
-          styles.bloomingFlower,
-          {
-            opacity: flowerMotion.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0.65, 1, 1] }),
-            transform: [
-              { scale: flowerMotion.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) },
-              { rotate: flowerMotion.interpolate({ inputRange: [0, 1], outputRange: ['-18deg', '0deg'] }) },
-            ],
-          },
-        ]}
-      >
-        🌸
-      </Animated.Text>
+      <View style={styles.flowerPosition}>
+        <Animated.View
+          style={[
+            styles.flowerHead,
+            {
+              transform: [{ scale: flowerMotion.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }) }],
+            },
+          ]}
+        >
+          {Array.from({ length: 6 }, (_, index) => (
+            <Animated.View
+              key={index}
+              style={[
+                styles.petal,
+                {
+                  transform: [
+                    { rotate: `${index * 60}deg` },
+                    { translateY: flowerMotion.interpolate({ inputRange: [0, 1], outputRange: [-3, -17] }) },
+                    { scaleY: flowerMotion.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) },
+                  ],
+                },
+              ]}
+            />
+          ))}
+          <View style={styles.flowerCenter} />
+        </Animated.View>
+        <View style={styles.flowerStem} />
+        <View style={styles.flowerLeaf} />
+      </View>
 
       <Animated.Text
         style={[
@@ -296,11 +311,56 @@ const styles = StyleSheet.create({
     left: '42%',
     fontSize: 22,
   },
-  bloomingFlower: {
+  flowerPosition: {
     position: 'absolute',
-    top: 143,
-    left: '43%',
-    fontSize: 31,
+    top: 139,
+    left: '45%',
+    width: 62,
+    height: 92,
+    alignItems: 'center',
+  },
+  flowerHead: {
+    width: 52,
+    height: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  petal: {
+    position: 'absolute',
+    width: 17,
+    height: 25,
+    borderRadius: 12,
+    backgroundColor: '#E98EAA',
+    borderWidth: 1,
+    borderColor: '#F5B5C7',
+  },
+  flowerCenter: {
+    position: 'absolute',
+    width: 15,
+    height: 15,
+    borderRadius: 8,
+    backgroundColor: '#F6C85F',
+    borderWidth: 1,
+    borderColor: '#E5A93C',
+  },
+  flowerStem: {
+    position: 'absolute',
+    top: 45,
+    width: 4,
+    height: 38,
+    borderRadius: 3,
+    backgroundColor: '#66845E',
+  },
+  flowerLeaf: {
+    position: 'absolute',
+    top: 58,
+    left: 35,
+    width: 17,
+    height: 9,
+    borderTopLeftRadius: 12,
+    borderBottomRightRadius: 12,
+    backgroundColor: '#829F72',
+    transform: [{ rotate: '-25deg' }],
   },
   butterfly: {
     position: 'absolute',
