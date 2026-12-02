@@ -27,6 +27,7 @@ export default function NatureAtmosphere({
   const birdMotion = useRef(new Animated.Value(0)).current;
   const butterflyMotion = useRef(new Animated.Value(0)).current;
   const leafMotion = useRef(new Animated.Value(0)).current;
+  const flowerMotion = useRef(new Animated.Value(0)).current;
   const rainMotion = useRef(rainPositions.map(() => new Animated.Value(0))).current;
   const mistMotion = useRef(new Animated.Value(-1)).current;
   const sunMotion = useRef(new Animated.Value(0)).current;
@@ -41,13 +42,20 @@ export default function NatureAtmosphere({
       Animated.timing(birdMotion, { toValue: 1, duration: 9000, useNativeDriver: true }),
       Animated.timing(birdMotion, { toValue: 0, duration: 0, useNativeDriver: true }),
     ]));
+    // The butterfly pauses briefly near the flower before flying around again.
     const butterfly = Animated.loop(Animated.sequence([
-      Animated.timing(butterflyMotion, { toValue: 1, duration: 6500, useNativeDriver: true }),
+      Animated.timing(butterflyMotion, { toValue: 1, duration: 9000, useNativeDriver: true }),
       Animated.timing(butterflyMotion, { toValue: 0, duration: 0, useNativeDriver: true }),
     ]));
     const leaf = Animated.loop(Animated.sequence([
       Animated.timing(leafMotion, { toValue: 1, duration: 2600, useNativeDriver: true }),
       Animated.timing(leafMotion, { toValue: 0, duration: 2600, useNativeDriver: true }),
+    ]));
+    const flower = Animated.loop(Animated.sequence([
+      Animated.timing(flowerMotion, { toValue: 1, duration: 2400, useNativeDriver: true }),
+      Animated.delay(1800),
+      Animated.timing(flowerMotion, { toValue: 0, duration: 2400, useNativeDriver: true }),
+      Animated.delay(1200),
     ]));
     const rainAnimations = rainMotion.map((motion, index) =>
       Animated.loop(Animated.sequence([
@@ -69,6 +77,7 @@ export default function NatureAtmosphere({
     birds.start();
     butterfly.start();
     leaf.start();
+    flower.start();
     rainAnimations.forEach(animation => animation.start());
     mist.start();
     sun.start();
@@ -78,11 +87,12 @@ export default function NatureAtmosphere({
       birds.stop();
       butterfly.stop();
       leaf.stop();
+      flower.stop();
       rainAnimations.forEach(animation => animation.stop());
       mist.stop();
       sun.stop();
     };
-  }, [birdMotion, butterflyMotion, cloudMotion, leafMotion, mistMotion, rainMotion, sunMotion]);
+  }, [birdMotion, butterflyMotion, cloudMotion, flowerMotion, leafMotion, mistMotion, rainMotion, sunMotion]);
 
   const isRainy = weatherCode !== undefined &&
     [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(weatherCode);
@@ -182,12 +192,40 @@ export default function NatureAtmosphere({
 
       <Animated.Text
         style={[
+          styles.bloomingFlower,
+          {
+            opacity: flowerMotion.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0.65, 1, 1] }),
+            transform: [
+              { scale: flowerMotion.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) },
+              { rotate: flowerMotion.interpolate({ inputRange: [0, 1], outputRange: ['-18deg', '0deg'] }) },
+            ],
+          },
+        ]}
+      >
+        🌸
+      </Animated.Text>
+
+      <Animated.Text
+        style={[
           styles.butterfly,
           {
-            opacity: butterflyMotion.interpolate({ inputRange: [0, 0.1, 0.9, 1], outputRange: [0.3, 1, 1, 0.3] }),
+            opacity: butterflyMotion.interpolate({
+              inputRange: [0, 0.12, 0.55, 0.72, 0.9, 1],
+              outputRange: [0.35, 1, 1, 1, 0.8, 0.35],
+            }),
             transform: [
-              { translateX: butterflyMotion.interpolate({ inputRange: [0, 1], outputRange: [travel * 0.55, -travel * 0.35] }) },
-              { translateY: butterflyMotion.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -15, 4] }) },
+              {
+                translateX: butterflyMotion.interpolate({
+                  inputRange: [0, 0.55, 0.72, 1],
+                  outputRange: [travel * 0.55, 4, -4, travel * 0.55],
+                }),
+              },
+              {
+                translateY: butterflyMotion.interpolate({
+                  inputRange: [0, 0.55, 0.72, 1],
+                  outputRange: [0, 24, 24, 0],
+                }),
+              },
             ],
           },
         ]}
@@ -257,6 +295,12 @@ const styles = StyleSheet.create({
     top: 67,
     left: '42%',
     fontSize: 22,
+  },
+  bloomingFlower: {
+    position: 'absolute',
+    top: 143,
+    left: '43%',
+    fontSize: 31,
   },
   butterfly: {
     position: 'absolute',
