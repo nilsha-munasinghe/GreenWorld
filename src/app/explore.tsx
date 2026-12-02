@@ -1,180 +1,133 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useMemo, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+type GardenItem = { id: string; name: string; type: 'Flower' | 'Plant'; subtitle: string; emoji: string; light: string; water: string };
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
-  };
-  const theme = useTheme();
+const gardenItems: GardenItem[] = [
+  { id: 'rose', name: 'Garden Rose', type: 'Flower', subtitle: 'Classic, fragrant blooms', emoji: '🌹', light: 'Full sunlight', water: 'Water when topsoil feels dry' },
+  { id: 'hibiscus', name: 'Hibiscus', type: 'Flower', subtitle: 'A tropical garden favourite', emoji: '🌺', light: 'Bright sunlight', water: 'Keep soil lightly moist' },
+  { id: 'orchid', name: 'Orchid', type: 'Flower', subtitle: 'Elegant and delicate petals', emoji: '🌸', light: 'Bright indirect light', water: 'Water sparingly' },
+  { id: 'anthurium', name: 'Anthurium', type: 'Flower', subtitle: 'Glossy leaves and vivid flowers', emoji: '💮', light: 'Bright indirect light', water: 'Keep lightly moist' },
+  { id: 'monstera', name: 'Monstera', type: 'Plant', subtitle: 'Beautiful split-leaf foliage', emoji: '🌿', light: 'Indirect sunlight', water: 'Let topsoil dry first' },
+  { id: 'snake', name: 'Snake Plant', type: 'Plant', subtitle: 'Easy-care indoor greenery', emoji: '🪴', light: 'Low to bright indirect light', water: 'Allow soil to dry fully' },
+  { id: 'peace-lily', name: 'Peace Lily', type: 'Plant', subtitle: 'Soft, graceful green leaves', emoji: '🍃', light: 'Medium indirect light', water: 'Keep soil slightly moist' },
+  { id: 'calathea', name: 'Calathea', type: 'Plant', subtitle: 'Decorative patterned foliage', emoji: '🌱', light: 'Filtered indirect light', water: 'Keep soil evenly moist' },
+];
 
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
-  });
+export default function ExploreScreen() {
+  const [filter, setFilter] = useState<'All' | 'Flower' | 'Plant'>('All');
+  const [query, setQuery] = useState('');
+  const [saved, setSaved] = useState<string[]>([]);
+  const visibleItems = useMemo(() => gardenItems.filter(item =>
+    (filter === 'All' || item.type === filter) &&
+    `${item.name} ${item.subtitle}`.toLowerCase().includes(query.trim().toLowerCase())
+  ), [filter, query]);
+
+  const toggleSaved = (id: string) => setSaved(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
 
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
+    <SafeAreaView style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.topRow}>
+          <View>
+            <Text style={styles.eyebrow}>YOUR BOTANICAL COLLECTION</Text>
+            <Text style={styles.title}>Explore the Garden</Text>
+            <Text style={styles.subtitle}>Find a little green happiness 🌿</Text>
+          </View>
+          <Text style={styles.topIcon}>🪴</Text>
+        </View>
 
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
+        <View style={styles.banner}>
+          <Image source={{ uri: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1100&q=85' }} style={styles.bannerImage} />
+          <View style={styles.bannerShade} />
+          <View style={styles.bannerText}>
+            <Text style={styles.bannerLabel}>GROW YOUR HAPPY PLACE</Text>
+            <Text style={styles.bannerTitle}>Every leaf has a story.</Text>
+            <Text style={styles.bannerDescription}>Discover ornamental flowers and plants for your space.</Text>
+          </View>
+        </View>
+
+        <View style={styles.searchBox}>
+          <Text style={styles.searchIcon}>⌕</Text>
+          <TextInput value={query} onChangeText={setQuery} placeholder="Search your garden..." placeholderTextColor="#82977A" style={styles.searchInput} />
+        </View>
+
+        <View style={styles.filterRow}>
+          {(['All', 'Flower', 'Plant'] as const).map(option => (
+            <Pressable key={option} onPress={() => setFilter(option)} style={[styles.filter, filter === option && styles.filterActive]}>
+              <Text style={[styles.filterText, filter === option && styles.filterTextActive]}>{option === 'All' ? 'All' : option === 'Flower' ? 'Flowers' : 'Plants'}</Text>
             </Pressable>
-          </ExternalLink>
-        </ThemedView>
+          ))}
+          <Text style={styles.resultCount}>{visibleItems.length} items</Text>
+        </View>
 
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
-            </ThemedView>
-          </Collapsible>
-
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+        <View style={styles.grid}>
+          {visibleItems.map((item, index) => (
+            <View key={item.id} style={styles.card}>
+              <View style={[styles.cardArt, index % 2 === 0 ? styles.artSage : styles.artIvory]}>
+                <Text style={styles.cardEmoji}>{item.emoji}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={saved.includes(item.id) ? 'Remove from saved' : 'Save item'} onPress={() => toggleSaved(item.id)} style={styles.heartButton}>
+                  <Text style={styles.heart}>{saved.includes(item.id) ? '♥' : '♡'}</Text>
+                </Pressable>
+                <Text style={styles.typeTag}>{item.type.toUpperCase()}</Text>
+              </View>
+              <View style={styles.cardInfo}>
+                <Text style={styles.itemName}>{item.name}</Text>
+                <Text style={styles.itemSubtitle}>{item.subtitle}</Text>
+                <View style={styles.careLine}><Text style={styles.careIcon}>☀</Text><Text style={styles.careText}>{item.light}</Text></View>
+                <View style={styles.careLine}><Text style={styles.careIcon}>💧</Text><Text style={styles.careText}>{item.water}</Text></View>
+              </View>
+            </View>
+          ))}
+        </View>
+        {visibleItems.length === 0 && <Text style={styles.empty}>No matching flowers or plants found. Try another name.</Text>}
+        <View style={styles.footer}><Text style={styles.footerText}>Made with love for nature 💚</Text></View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
-  },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
-  },
-  centerText: {
-    textAlign: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  linkButton: {
-    flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
-  },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-  },
-  collapsibleContent: {
-    alignItems: 'center',
-  },
-  imageTutorial: {
-    width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
-  },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
-  },
+  screen: { flex: 1, backgroundColor: '#F7F7F0' },
+  content: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 35 },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
+  eyebrow: { color: '#82977A', fontSize: 9, fontWeight: '800', letterSpacing: 1.6 },
+  title: { color: '#344536', fontSize: 25, fontWeight: '800', marginTop: 7 },
+  subtitle: { color: '#82977A', fontSize: 12, marginTop: 5 },
+  topIcon: { fontSize: 30, backgroundColor: '#DCE6D8', borderRadius: 18, padding: 12 },
+  banner: { height: 180, borderRadius: 23, overflow: 'hidden', justifyContent: 'flex-end', marginBottom: 20 },
+  bannerImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  bannerShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(24, 42, 29, 0.40)' },
+  bannerText: { padding: 18 },
+  bannerLabel: { color: '#E7EFDF', fontSize: 9, fontWeight: '800', letterSpacing: 1.5 },
+  bannerTitle: { color: '#FFFFFF', fontSize: 22, fontWeight: '800', marginTop: 7 },
+  bannerDescription: { color: '#F7F7F0', fontSize: 11, marginTop: 5, maxWidth: 260, lineHeight: 17 },
+  searchBox: { height: 50, backgroundColor: '#FFFFFF', borderRadius: 15, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, marginBottom: 17 },
+  searchIcon: { fontSize: 25, color: '#82977A', marginRight: 9 },
+  searchInput: { flex: 1, color: '#344536', fontSize: 13 },
+  filterRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 16 },
+  filter: { paddingHorizontal: 17, paddingVertical: 9, borderRadius: 20, backgroundColor: '#E8EDE3' },
+  filterActive: { backgroundColor: '#344536' },
+  filterText: { color: '#536B55', fontSize: 11, fontWeight: '600' },
+  filterTextActive: { color: '#FFFFFF' },
+  resultCount: { marginLeft: 'auto', color: '#82977A', fontSize: 10 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 13 },
+  card: { width: '48.2%', backgroundColor: '#FFFFFF', borderRadius: 18, overflow: 'hidden', marginBottom: 2 },
+  cardArt: { height: 116, alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  artSage: { backgroundColor: '#DCE6D8' },
+  artIvory: { backgroundColor: '#EEEDE2' },
+  cardEmoji: { fontSize: 53 },
+  heartButton: { position: 'absolute', top: 8, right: 9, width: 29, height: 29, borderRadius: 15, backgroundColor: 'rgba(247,247,240,0.9)', alignItems: 'center', justifyContent: 'center' },
+  heart: { color: '#536B55', fontSize: 19 },
+  typeTag: { position: 'absolute', left: 9, bottom: 8, color: '#536B55', backgroundColor: 'rgba(247,247,240,0.86)', fontSize: 8, fontWeight: '800', letterSpacing: 1, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
+  cardInfo: { padding: 11 },
+  itemName: { color: '#344536', fontSize: 14, fontWeight: '800' },
+  itemSubtitle: { color: '#82977A', fontSize: 9, marginTop: 4, minHeight: 23 },
+  careLine: { flexDirection: 'row', alignItems: 'center', marginTop: 7 },
+  careIcon: { width: 17, fontSize: 11 },
+  careText: { flex: 1, color: '#536B55', fontSize: 9 },
+  empty: { color: '#82977A', textAlign: 'center', padding: 25, fontSize: 12 },
+  footer: { alignItems: 'center', paddingTop: 25 },
+  footerText: { color: '#82977A', fontSize: 11 },
 });
