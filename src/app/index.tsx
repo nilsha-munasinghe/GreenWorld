@@ -1,98 +1,309 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  ScrollView,
+  StyleSheet,
+  StatusBar,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
 export default function HomeScreen() {
+  const [search, setSearch] = useState('');
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor="#F7F7F0" />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.logo}>🌿 GreenWorld</Text>
+            <Text style={styles.subtitle}>Bring Nature Closer to You</Text>
+          </View>
+          <Text style={styles.profile}>🌱</Text>
+        </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+        {/* Nature Hero */}
+        <View style={styles.hero}>
+          <Text style={styles.sky}>☀️       ☁️     🕊️</Text>
+          <Text style={styles.birds}>🦋                 🐦</Text>
+          <Text style={styles.welcome}>Discover the Beauty{'
+'}of Nature</Text>
+          <Text style={styles.heroDescription}>
+            Let your world bloom with beautiful flowers and plants.
+          </Text>
+          <Text style={styles.nature}>🌿  🌸  🌼  🪴  🌷  🌿</Text>
+          <Text style={styles.weather}>☁️  Your nature experience starts here</Text>
+        </View>
+
+        {/* Search */}
+        <View style={styles.searchBox}>
+          <Text style={styles.searchIcon}>🔍</Text>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search flowers and plants..."
+            placeholderTextColor="#82977A"
+            value={search}
+            onChangeText={setSearch}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        {/* Categories */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Explore Nature 🌱</Text>
+          <View style={styles.categories}>
+            <View style={styles.categoryCard}>
+              <Text style={styles.categoryEmoji}>🌸</Text>
+              <Text style={styles.categoryTitle}>Ornamental Flowers</Text>
+              <Text style={styles.categorySubtitle}>Beautiful blooms</Text>
+            </View>
+            <View style={styles.categoryCard}>
+              <Text style={styles.categoryEmoji}>🪴</Text>
+              <Text style={styles.categoryTitle}>Ornamental Plants</Text>
+              <Text style={styles.categorySubtitle}>Bring greenery home</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Featured */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Featured Plants</Text>
+            <Text style={styles.seeAll}>Explore more</Text>
+          </View>
+
+          <View style={styles.featuredCard}>
+            <Text style={styles.plantEmoji}>🌺</Text>
+            <View style={styles.plantInfo}>
+              <Text style={styles.plantName}>Hibiscus</Text>
+              <Text style={styles.plantDescription}>
+                A beautiful tropical flowering plant
+              </Text>
+            </View>
+            <Text style={styles.heart}>♡</Text>
+          </View>
+
+          <View style={styles.featuredCard}>
+            <Text style={styles.plantEmoji}>🌿</Text>
+            <View style={styles.plantInfo}>
+              <Text style={styles.plantName}>Monstera</Text>
+              <Text style={styles.plantDescription}>
+                A lovely decorative indoor plant
+              </Text>
+            </View>
+            <Text style={styles.heart}>♡</Text>
+          </View>
+        </View>
+
+        {/* Nature Moment */}
+        <View style={styles.natureCard}>
+          <Text style={styles.natureTitle}>A Little Nature Moment 🦋</Text>
+          <Text style={styles.natureText}>
+            Take a deep breath, enjoy the beauty around you and let nature make you smile.
+          </Text>
+          <Text style={styles.natureDecoration}>🌷  🦋  🍃  🌼</Text>
+        </View>
+
+        <Text style={styles.footer}>Made with love for nature 💚</Text>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: '#F7F7F0',
+  },
+  header: {
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    paddingHorizontal: 22,
+    paddingTop: 15,
+    paddingBottom: 20,
   },
-  heroSection: {
+  logo: {
+    fontSize: 25,
+    fontWeight: 'bold',
+    color: '#344536',
+  },
+  subtitle: {
+    fontSize: 12,
+    color: '#82977A',
+    marginTop: 4,
+  },
+  profile: {
+    fontSize: 30,
+    backgroundColor: '#DCE6D8',
+    padding: 10,
+    borderRadius: 30,
+  },
+  hero: {
+    backgroundColor: '#DCE6D8',
+    marginHorizontal: 18,
+    borderRadius: 25,
+    padding: 22,
     alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    overflow: 'hidden',
   },
-  title: {
+  sky: {
+    fontSize: 27,
+    marginBottom: 8,
+  },
+  birds: {
+    fontSize: 25,
+    marginBottom: 12,
+  },
+  welcome: {
+    fontSize: 27,
+    fontWeight: 'bold',
+    color: '#344536',
+    textAlign: 'center',
+    lineHeight: 35,
+  },
+  heroDescription: {
+    fontSize: 13,
+    color: '#536B55',
+    textAlign: 'center',
+    marginTop: 12,
+    lineHeight: 21,
+  },
+  nature: {
+    fontSize: 27,
+    marginTop: 20,
+  },
+  weather: {
+    fontSize: 11,
+    color: '#536B55',
+    marginTop: 12,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 20,
+    marginTop: 22,
+    paddingHorizontal: 15,
+    borderRadius: 15,
+    height: 52,
+  },
+  searchIcon: {
+    fontSize: 18,
+    marginRight: 10,
+  },
+  searchInput: {
+    flex: 1,
+    color: '#344536',
+    fontSize: 13,
+  },
+  section: {
+    marginHorizontal: 20,
+    marginTop: 27,
+  },
+  sectionTitle: {
+    fontSize: 19,
+    fontWeight: 'bold',
+    color: '#344536',
+    marginBottom: 15,
+  },
+  categories: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  categoryCard: {
+    flex: 1,
+    backgroundColor: '#E8EDE3',
+    borderRadius: 18,
+    padding: 15,
+    alignItems: 'center',
+  },
+  categoryEmoji: {
+    fontSize: 39,
+    marginBottom: 10,
+  },
+  categoryTitle: {
+    fontSize: 13,
+    fontWeight: 'bold',
+    color: '#344536',
     textAlign: 'center',
   },
-  code: {
-    textTransform: 'uppercase',
+  categorySubtitle: {
+    fontSize: 10,
+    color: '#82977A',
+    marginTop: 6,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  seeAll: {
+    color: '#82977A',
+    fontSize: 12,
+  },
+  featuredCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 17,
+    padding: 13,
+    marginBottom: 12,
+  },
+  plantEmoji: {
+    fontSize: 43,
+    backgroundColor: '#E8EDE3',
+    padding: 10,
+    borderRadius: 14,
+  },
+  plantInfo: {
+    flex: 1,
+    marginLeft: 13,
+  },
+  plantName: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#344536',
+  },
+  plantDescription: {
+    fontSize: 11,
+    color: '#82977A',
+    marginTop: 5,
+  },
+  heart: {
+    fontSize: 25,
+    color: '#82977A',
+  },
+  natureCard: {
+    backgroundColor: '#DCE6D8',
+    marginHorizontal: 20,
+    marginTop: 15,
+    padding: 20,
+    borderRadius: 20,
+  },
+  natureTitle: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#344536',
+  },
+  natureText: {
+    color: '#536B55',
+    fontSize: 12,
+    lineHeight: 21,
+    marginTop: 10,
+  },
+  natureDecoration: {
+    fontSize: 27,
+    marginTop: 15,
+    textAlign: 'center',
+  },
+  footer: {
+    textAlign: 'center',
+    color: '#82977A',
+    fontSize: 12,
+    marginVertical: 25,
   },
 });
