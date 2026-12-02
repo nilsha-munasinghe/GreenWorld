@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'expo-router';
 import {
   View,
   Text,
@@ -8,6 +9,7 @@ import {
   StatusBar,
   ActivityIndicator,
   Pressable,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getCurrentLocation } from '@/services/locationService';
@@ -27,6 +29,7 @@ const plantCollection: Plant[] = [
 ];
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<PlantCategory | 'All'>('All');
   const visiblePlants = plantCollection.filter(plant =>
@@ -99,9 +102,41 @@ export default function HomeScreen() {
           <Text style={styles.heroDescription}>
             Let your world bloom with beautiful flowers, graceful plants and peaceful moments.
           </Text>
+
+          {/* Botanical Photo Gallery */}
+          <View style={styles.heroGallery}>
+            <Image
+              source={{ uri: 'https://images.unsplash.com/photo-1755807990878-1d8e471d6a51?auto=format&fit=crop&w=600&q=80' }}
+              style={[styles.heroPhoto, styles.heroPhotoLarge]}
+              accessibilityLabel="Pink ornamental dahlia flower"
+            />
+            <View style={styles.heroPhotoColumn}>
+              <Image
+                source={{ uri: 'https://images.unsplash.com/photo-1629235427158-d78a6334e19b?auto=format&fit=crop&w=500&q=80' }}
+                style={styles.heroPhotoSmall}
+                accessibilityLabel="Pink petunia flowers"
+              />
+              <Image
+                source={{ uri: 'https://images.unsplash.com/photo-1583955967842-14dd8d6b8257?auto=format&fit=crop&w=500&q=80' }}
+                style={styles.heroPhotoSmall}
+                accessibilityLabel="Green ornamental monstera plants"
+              />
+            </View>
+          </View>
+
           <View style={styles.naturePill}>
             <Text style={styles.nature}>🌿   🌸   🦋   🌼   🪴</Text>
           </View>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Explore the garden"
+            onPress={() => router.push('/explore')}
+            style={({ pressed }) => [styles.getStartedButton, pressed && styles.getStartedButtonPressed]}
+          >
+            <Text style={styles.getStartedButtonText}>Explore the Garden</Text>
+            <Text style={styles.getStartedArrow}>→</Text>
+          </Pressable>
 
           {/* Live Weather */}
           <View style={styles.weatherCard}>
@@ -300,6 +335,31 @@ const styles = StyleSheet.create({
     marginTop: 13,
     lineHeight: 22,
   },
+  heroGallery: {
+    width: '100%',
+    height: 142,
+    flexDirection: 'row',
+    gap: 9,
+    marginTop: 20,
+  },
+  heroPhoto: {
+    borderRadius: 17,
+    backgroundColor: '#C8D6C4',
+  },
+  heroPhotoLarge: {
+    flex: 1.15,
+    height: '100%',
+  },
+  heroPhotoColumn: {
+    flex: 0.85,
+    gap: 9,
+  },
+  heroPhotoSmall: {
+    flex: 1,
+    width: '100%',
+    borderRadius: 15,
+    backgroundColor: '#C8D6C4',
+  },
   naturePill: {
     backgroundColor: 'rgba(247, 247, 240, 0.55)',
     borderRadius: 24,
@@ -310,6 +370,37 @@ const styles = StyleSheet.create({
   nature: {
     fontSize: 23,
     marginTop: 0,
+  },
+  getStartedButton: {
+    width: '100%',
+    minHeight: 52,
+    marginTop: 18,
+    paddingHorizontal: 20,
+    borderRadius: 17,
+    backgroundColor: '#344536',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#344536',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.18,
+    shadowRadius: 9,
+    elevation: 3,
+  },
+  getStartedButtonPressed: {
+    opacity: 0.86,
+    transform: [{ scale: 0.98 }],
+  },
+  getStartedButtonText: {
+    color: '#F7F7F0',
+    fontSize: 14,
+    fontWeight: 'bold',
+    letterSpacing: 0.4,
+  },
+  getStartedArrow: {
+    color: '#F7F7F0',
+    fontSize: 19,
+    marginLeft: 10,
   },
   weatherCard: {
     width: '100%',
