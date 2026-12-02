@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth, initializeAuth } from 'firebase/auth';
+import { getAuth, initializeAuth, type Auth } from 'firebase/auth';
 // @ts-expect-error Firebase's React Native persistence export is not included in some type definitions.
 import { getReactNativePersistence } from 'firebase/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -16,7 +16,7 @@ const firebaseConfig = {
 
 export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-let authInstance;
+let authInstance: Auth;
 try {
   authInstance = initializeAuth(app, {
     persistence: getReactNativePersistence(AsyncStorage),
