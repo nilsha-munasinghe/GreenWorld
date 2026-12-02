@@ -1,0 +1,27 @@
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import { getAuth, initializeAuth } from 'firebase/auth';
+import { getReactNativePersistence } from 'firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyAGHPND1TCLAouCi-tljBvZ7eIbdhtFpo',
+  authDomain: 'greenworld-d418c.firebaseapp.com',
+  projectId: 'greenworld-d418c',
+  storageBucket: 'greenworld-d418c.firebasestorage.app',
+  messagingSenderId: '744071215148',
+  appId: '1:744071215148:web:637cae5f231f61a94e7989',
+};
+
+export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+
+let authInstance;
+try {
+  authInstance = initializeAuth(app, {
+    persistence: getReactNativePersistence(AsyncStorage),
+  });
+} catch {
+  authInstance = getAuth(app);
+}
+
+export const auth = authInstance;
+export default app;
