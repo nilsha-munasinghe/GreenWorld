@@ -91,11 +91,17 @@ export default function HomeScreen() {
         {/* Nature Hero */}
         <View style={styles.hero}>
           <NatureAtmosphere weatherCode={weather?.weatherCode} isDay={weather?.isDay} />
+          <View style={styles.heroBadge}>
+            <Text style={styles.heroBadgeText}>✦  YOUR LITTLE NATURE ESCAPE  ✦</Text>
+          </View>
           <Text style={styles.welcome}>Discover the Beauty{"\n"}of Nature</Text>
+          <View style={styles.heroDivider} />
           <Text style={styles.heroDescription}>
-            Let your world bloom with beautiful flowers and plants.
+            Let your world bloom with beautiful flowers, graceful plants and peaceful moments.
           </Text>
-          <Text style={styles.nature}>🌿  🌸  🌼  🪴  🌷  🌿</Text>
+          <View style={styles.naturePill}>
+            <Text style={styles.nature}>🌿   🌸   🦋   🌼   🪴</Text>
+          </View>
 
           {/* Live Weather */}
           <View style={styles.weatherCard}>
@@ -244,36 +250,66 @@ const styles = StyleSheet.create({
   hero: {
     backgroundColor: '#DCE6D8',
     marginHorizontal: 18,
-    borderRadius: 25,
-    padding: 22,
+    borderRadius: 30,
+    paddingHorizontal: 22,
+    paddingTop: 30,
+    paddingBottom: 23,
     alignItems: 'center',
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#C8D6C4',
+    shadowColor: '#344536',
+    shadowOffset: { width: 0, height: 7 },
+    shadowOpacity: 0.10,
+    shadowRadius: 16,
+    elevation: 4,
   },
-  sky: {
-    fontSize: 27,
-    marginBottom: 8,
+  heroBadge: {
+    backgroundColor: 'rgba(247, 247, 240, 0.78)',
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 20,
+    marginBottom: 17,
   },
-  birds: {
-    fontSize: 25,
-    marginBottom: 12,
+  heroBadgeText: {
+    color: '#536B55',
+    fontSize: 9,
+    fontWeight: 'bold',
+    letterSpacing: 1.5,
+  },
+  heroDivider: {
+    width: 42,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: '#82977A',
+    marginTop: 16,
   },
   welcome: {
-    fontSize: 27,
-    fontWeight: 'bold',
+    fontSize: 30,
+    fontWeight: '800',
     color: '#344536',
     textAlign: 'center',
-    lineHeight: 35,
+    lineHeight: 38,
+    letterSpacing: -0.6,
   },
   heroDescription: {
+    maxWidth: 270,
     fontSize: 13,
     color: '#536B55',
     textAlign: 'center',
-    marginTop: 12,
-    lineHeight: 21,
+    marginTop: 13,
+    lineHeight: 22,
+  },
+  naturePill: {
+    backgroundColor: 'rgba(247, 247, 240, 0.55)',
+    borderRadius: 24,
+    paddingHorizontal: 15,
+    paddingVertical: 5,
+    marginTop: 17,
   },
   nature: {
-    fontSize: 27,
-    marginTop: 20,
+    fontSize: 23,
+    marginTop: 0,
   },
   weatherCard: {
     width: '100%',
