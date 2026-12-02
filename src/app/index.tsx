@@ -30,8 +30,7 @@ export default function HomeScreen() {
         <View style={styles.hero}>
           <Text style={styles.sky}>☀️       ☁️     🕊️</Text>
           <Text style={styles.birds}>🦋                 🐦</Text>
-          <Text style={styles.welcome}>Discover the Beauty{'
-'}of Nature</Text>
+          <Text style={styles.welcome}>Discover the Beauty{"\n"}of Nature</Text>
           <Text style={styles.heroDescription}>
             Let your world bloom with beautiful flowers and plants.
           </Text>
