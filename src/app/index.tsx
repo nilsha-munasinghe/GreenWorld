@@ -7,14 +7,32 @@ import {
   StyleSheet,
   StatusBar,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getCurrentLocation } from '@/services/locationService';
 import { CurrentWeather, getCurrentWeather } from '@/services/weatherService';
 import NatureAtmosphere from '@/components/nature-atmosphere';
 
+type PlantCategory = 'Flowers' | 'Plants';
+type Plant = { id: string; name: string; category: PlantCategory; emoji: string; description: string; care: string };
+
+const plantCollection: Plant[] = [
+  { id: 'hibiscus', name: 'Hibiscus', category: 'Flowers', emoji: '🌺', description: 'A colourful tropical ornamental flower.', care: 'Bright sunlight and regular watering.' },
+  { id: 'rose', name: 'Rose', category: 'Flowers', emoji: '🌹', description: 'A timeless garden flower with beautiful blooms.', care: 'At least 6 hours of sunlight and well-drained soil.' },
+  { id: 'orchid', name: 'Orchid', category: 'Flowers', emoji: '🌸', description: 'An elegant flower with delicate petals.', care: 'Bright indirect light and careful watering.' },
+  { id: 'monstera', name: 'Monstera', category: 'Plants', emoji: '🌿', description: 'A decorative indoor plant with split leaves.', care: 'Bright indirect light; water when the top soil dries.' },
+  { id: 'snake-plant', name: 'Snake Plant', category: 'Plants', emoji: '🪴', description: 'A hardy ornamental plant for indoor spaces.', care: 'Indirect light and allow soil to dry between watering.' },
+  { id: 'peace-lily', name: 'Peace Lily', category: 'Plants', emoji: '🍃', description: 'A graceful indoor plant with lush green leaves.', care: 'Indirect light and keep soil lightly moist.' },
+];
+
 export default function HomeScreen() {
   const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<PlantCategory | 'All'>('All');
+  const visiblePlants = plantCollection.filter(plant =>
+    (selectedCategory === 'All' || plant.category === selectedCategory) &&
+    `${plant.name} ${plant.description}`.toLowerCase().includes(search.trim().toLowerCase()),
+  );
   const [weather, setWeather] = useState<CurrentWeather | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(true);
   const [weatherError, setWeatherError] = useState('');
@@ -120,51 +138,63 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* Categories */}
+        {/* Categories & Plant Collection */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Explore Nature 🌱</Text>
           <View style={styles.categories}>
-            <View style={styles.categoryCard}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Show ornamental flowers"
+              onPress={() => setSelectedCategory(selectedCategory === 'Flowers' ? 'All' : 'Flowers')}
+              style={[styles.categoryCard, selectedCategory === 'Flowers' && styles.categoryCardSelected]}>
               <Text style={styles.categoryEmoji}>🌸</Text>
               <Text style={styles.categoryTitle}>Ornamental Flowers</Text>
               <Text style={styles.categorySubtitle}>Beautiful blooms</Text>
-            </View>
-            <View style={styles.categoryCard}>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Show ornamental plants"
+              onPress={() => setSelectedCategory(selectedCategory === 'Plants' ? 'All' : 'Plants')}
+              style={[styles.categoryCard, selectedCategory === 'Plants' && styles.categoryCardSelected]}>
               <Text style={styles.categoryEmoji}>🪴</Text>
               <Text style={styles.categoryTitle}>Ornamental Plants</Text>
               <Text style={styles.categorySubtitle}>Bring greenery home</Text>
-            </View>
+            </Pressable>
           </View>
         </View>
 
-        {/* Featured */}
+        {/* Plant Collection */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Featured Plants</Text>
-            <Text style={styles.seeAll}>Explore more</Text>
+            <Text style={styles.sectionTitle}>Plant Collection</Text>
+            <Pressable onPress={() => setSelectedCategory('All')} accessibilityRole="button">
+              <Text style={styles.seeAll}>Show all</Text>
+            </Pressable>
           </View>
-
-          <View style={styles.featuredCard}>
-            <Text style={styles.plantEmoji}>🌺</Text>
-            <View style={styles.plantInfo}>
-              <Text style={styles.plantName}>Hibiscus</Text>
-              <Text style={styles.plantDescription}>
-                A beautiful tropical flowering plant
-              </Text>
+          <View style={styles.filterRow}>
+            {(['All', 'Flowers', 'Plants'] as const).map(filter => (
+              <Pressable
+                key={filter}
+                onPress={() => setSelectedCategory(filter)}
+                style={[styles.filterChip, selectedCategory === filter && styles.filterChipActive]}>
+                <Text style={[styles.filterText, selectedCategory === filter && styles.filterTextActive]}>
+                  {filter === 'All' ? 'All' : filter === 'Flowers' ? 'Flowers' : 'Plants'}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          {visiblePlants.length > 0 ? visiblePlants.map(plant => (
+            <View key={plant.id} style={styles.featuredCard}>
+              <Text style={styles.plantEmoji}>{plant.emoji}</Text>
+              <View style={styles.plantInfo}>
+                <Text style={styles.plantName}>{plant.name}</Text>
+                <Text style={styles.plantDescription}>{plant.description}</Text>
+                <Text style={styles.careText}>Care: {plant.care}</Text>
+              </View>
             </View>
-            <Text style={styles.heart}>♡</Text>
-          </View>
-
-          <View style={styles.featuredCard}>
-            <Text style={styles.plantEmoji}>🌿</Text>
-            <View style={styles.plantInfo}>
-              <Text style={styles.plantName}>Monstera</Text>
-              <Text style={styles.plantDescription}>
-                A lovely decorative indoor plant
-              </Text>
-            </View>
-            <Text style={styles.heart}>♡</Text>
-          </View>
+          )) : (
+            <Text style={styles.emptyText}>No plants found. Try another search.</Text>
+          )}
         </View>
 
         {/* Nature Moment */}
@@ -333,6 +363,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
   },
+  categoryCardSelected: {
+    borderWidth: 2,
+    borderColor: '#82977A',
+  },
   categoryCard: {
     flex: 1,
     backgroundColor: '#E8EDE3',
@@ -363,6 +397,40 @@ const styles = StyleSheet.create({
   seeAll: {
     color: '#82977A',
     fontSize: 12,
+  },
+  filterRow: {
+    flexDirection: 'row',
+    gap: 9,
+    marginBottom: 14,
+  },
+  filterChip: {
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 18,
+    backgroundColor: '#E8EDE3',
+  },
+  filterChipActive: {
+    backgroundColor: '#344536',
+  },
+  filterText: {
+    fontSize: 12,
+    color: '#536B55',
+  },
+  filterTextActive: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+  },
+  careText: {
+    fontSize: 10,
+    color: '#536B55',
+    marginTop: 5,
+    lineHeight: 15,
+  },
+  emptyText: {
+    color: '#82977A',
+    fontSize: 13,
+    paddingVertical: 18,
+    textAlign: 'center',
   },
   featuredCard: {
     flexDirection: 'row',
