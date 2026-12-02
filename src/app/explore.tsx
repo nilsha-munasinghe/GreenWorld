@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useFavorites } from '@/context/favorites-context';
 
 type GardenItem = { id: string; name: string; type: 'Flower' | 'Plant'; subtitle: string; emoji: string; light: string; water: string };
 
@@ -20,13 +21,12 @@ export default function ExploreScreen() {
   const router = useRouter();
   const [filter, setFilter] = useState<'All' | 'Flower' | 'Plant'>('All');
   const [query, setQuery] = useState('');
-  const [saved, setSaved] = useState<string[]>([]);
+  const { favorites, isFavorite, toggleFavorite } = useFavorites();
   const visibleItems = useMemo(() => gardenItems.filter(item =>
     (filter === 'All' || item.type === filter) &&
     `${item.name} ${item.subtitle}`.toLowerCase().includes(query.trim().toLowerCase())
   ), [filter, query]);
 
-  const toggleSaved = (id: string) => setSaved(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -69,8 +69,8 @@ export default function ExploreScreen() {
             <View key={item.id} style={styles.card}>
               <View style={[styles.cardArt, index % 2 === 0 ? styles.artSage : styles.artIvory]}>
                 <Text style={styles.cardEmoji}>{item.emoji}</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel={saved.includes(item.id) ? 'Remove from saved' : 'Save item'} onPress={() => toggleSaved(item.id)} style={styles.heartButton}>
-                  <Text style={styles.heart}>{saved.includes(item.id) ? '♥' : '♡'}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={isFavorite(item.id) ? 'Remove from saved' : 'Save item'} onPress={() => toggleFavorite(item.id)} style={styles.heartButton}>
+                  <Text style={styles.heart}>{isFavorite(item.id) ? '♥' : '♡'}</Text>
                 </Pressable>
                 <Text style={styles.typeTag}>{item.type.toUpperCase()}</Text>
               </View>
