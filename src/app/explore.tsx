@@ -21,7 +21,7 @@ export default function ExploreScreen() {
   const router = useRouter();
   const [filter, setFilter] = useState<'All' | 'Flower' | 'Plant'>('All');
   const [query, setQuery] = useState('');
-  const { favorites, isFavorite, toggleFavorite } = useFavorites();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const visibleItems = useMemo(() => gardenItems.filter(item =>
     (filter === 'All' || item.type === filter) &&
     `${item.name} ${item.subtitle}`.toLowerCase().includes(query.trim().toLowerCase())
