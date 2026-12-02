@@ -6,6 +6,19 @@ type NatureAtmosphereProps = {
   isDay?: boolean;
 };
 
+const rainPositions = [
+  { left: '12%', delay: 0 },
+  { left: '24%', delay: 350 },
+  { left: '37%', delay: 700 },
+  { left: '49%', delay: 150 },
+  { left: '62%', delay: 550 },
+  { left: '74%', delay: 900 },
+  { left: '87%', delay: 250 },
+  { left: '19%', delay: 1100 },
+  { left: '56%', delay: 1250 },
+  { left: '81%', delay: 650 },
+];
+
 export default function NatureAtmosphere({
   weatherCode,
   isDay = true,
@@ -14,73 +27,142 @@ export default function NatureAtmosphere({
   const birdMotion = useRef(new Animated.Value(0)).current;
   const butterflyMotion = useRef(new Animated.Value(0)).current;
   const leafMotion = useRef(new Animated.Value(0)).current;
+  const rainMotion = useRef(rainPositions.map(() => new Animated.Value(0))).current;
+  const mistMotion = useRef(new Animated.Value(-1)).current;
+  const sunMotion = useRef(new Animated.Value(0)).current;
   const { width } = useWindowDimensions();
 
   useEffect(() => {
-    const cloud = Animated.loop(
-      Animated.sequence([
-        Animated.timing(cloudMotion, { toValue: 1, duration: 18000, useNativeDriver: true }),
-        Animated.timing(cloudMotion, { toValue: -1, duration: 0, useNativeDriver: true }),
-      ]),
+    const cloud = Animated.loop(Animated.sequence([
+      Animated.timing(cloudMotion, { toValue: 1, duration: 18000, useNativeDriver: true }),
+      Animated.timing(cloudMotion, { toValue: -1, duration: 0, useNativeDriver: true }),
+    ]));
+    const birds = Animated.loop(Animated.sequence([
+      Animated.timing(birdMotion, { toValue: 1, duration: 9000, useNativeDriver: true }),
+      Animated.timing(birdMotion, { toValue: 0, duration: 0, useNativeDriver: true }),
+    ]));
+    const butterfly = Animated.loop(Animated.sequence([
+      Animated.timing(butterflyMotion, { toValue: 1, duration: 6500, useNativeDriver: true }),
+      Animated.timing(butterflyMotion, { toValue: 0, duration: 0, useNativeDriver: true }),
+    ]));
+    const leaf = Animated.loop(Animated.sequence([
+      Animated.timing(leafMotion, { toValue: 1, duration: 2600, useNativeDriver: true }),
+      Animated.timing(leafMotion, { toValue: 0, duration: 2600, useNativeDriver: true }),
+    ]));
+    const rainAnimations = rainMotion.map((motion, index) =>
+      Animated.loop(Animated.sequence([
+        Animated.delay(rainPositions[index].delay),
+        Animated.timing(motion, { toValue: 1, duration: 1050 + (index % 3) * 180, useNativeDriver: true }),
+        Animated.timing(motion, { toValue: 0, duration: 0, useNativeDriver: true }),
+      ])),
     );
-    const birds = Animated.loop(
-      Animated.sequence([
-        Animated.timing(birdMotion, { toValue: 1, duration: 9000, useNativeDriver: true }),
-        Animated.timing(birdMotion, { toValue: 0, duration: 0, useNativeDriver: true }),
-      ]),
-    );
-    const butterfly = Animated.loop(
-      Animated.sequence([
-        Animated.timing(butterflyMotion, { toValue: 1, duration: 6500, useNativeDriver: true }),
-        Animated.timing(butterflyMotion, { toValue: 0, duration: 0, useNativeDriver: true }),
-      ]),
-    );
-    const leaf = Animated.loop(
-      Animated.sequence([
-        Animated.timing(leafMotion, { toValue: 1, duration: 2600, useNativeDriver: true }),
-        Animated.timing(leafMotion, { toValue: 0, duration: 2600, useNativeDriver: true }),
-      ]),
-    );
+    const mist = Animated.loop(Animated.sequence([
+      Animated.timing(mistMotion, { toValue: 1, duration: 9000, useNativeDriver: true }),
+      Animated.timing(mistMotion, { toValue: -1, duration: 9000, useNativeDriver: true }),
+    ]));
+    const sun = Animated.loop(Animated.sequence([
+      Animated.timing(sunMotion, { toValue: 1, duration: 5000, useNativeDriver: true }),
+      Animated.timing(sunMotion, { toValue: 0, duration: 5000, useNativeDriver: true }),
+    ]));
 
     cloud.start();
     birds.start();
     butterfly.start();
     leaf.start();
+    rainAnimations.forEach(animation => animation.start());
+    mist.start();
+    sun.start();
 
     return () => {
       cloud.stop();
       birds.stop();
       butterfly.stop();
       leaf.stop();
+      rainAnimations.forEach(animation => animation.stop());
+      mist.stop();
+      sun.stop();
     };
-  }, [birdMotion, butterflyMotion, cloudMotion, leafMotion]);
+  }, [birdMotion, butterflyMotion, cloudMotion, leafMotion, mistMotion, rainMotion, sunMotion]);
 
   const isRainy = weatherCode !== undefined &&
-    ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(weatherCode));
+    [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(weatherCode);
   const isFoggy = weatherCode !== undefined && [45, 48].includes(weatherCode);
   const hour = new Date().getHours();
-  const isSunrise = hour >= 5 && hour < 8;
-  const isSunset = hour >= 17 && hour < 19;
-  const skyColor = isRainy ? '#C8D5D1' : isFoggy ? '#D9DFD9' : isSunrise ? '#EADCC8' : isSunset ? '#E9D3BE' : !isDay ? '#C9D1D7' : '#DCE6D8';
+  const isSunrise = isDay && hour >= 5 && hour < 8;
+  const isSunset = isDay && hour >= 17 && hour < 19;
+  const isGoldenHour = isSunrise || isSunset;
+  const skyColor = isRainy
+    ? '#C8D5D1'
+    : isFoggy
+      ? '#D9DFD9'
+      : isSunrise
+        ? '#EAD2B8'
+        : isSunset
+          ? '#E8BFA8'
+          : !isDay
+            ? '#C9D1D7'
+            : '#DCE6D8';
   const travel = width * 0.72;
 
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.layer, { backgroundColor: skyColor }]}>
+      {isGoldenHour && (
+        <Animated.View
+          style={[
+            styles.sun,
+            {
+              opacity: sunMotion.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1] }),
+              transform: [{ translateY: sunMotion.interpolate({ inputRange: [0, 1], outputRange: [13, -5] }) }],
+            },
+          ]}
+        />
+      )}
+
       <Animated.Text
         style={[
           styles.cloud,
           {
             transform: [{
-              translateX: cloudMotion.interpolate({
-                inputRange: [-1, 1],
-                outputRange: [-travel, travel],
-              }),
+              translateX: cloudMotion.interpolate({ inputRange: [-1, 1], outputRange: [-travel, travel] }),
             }],
           },
         ]}
       >
         {isRainy ? '☁️' : isFoggy ? '🌫️' : '☁️'}
       </Animated.Text>
+
+      {isRainy && rainPositions.map((position, index) => (
+        <Animated.View
+          key={index}
+          style={[
+            styles.raindrop,
+            {
+              left: position.left,
+              opacity: rainMotion[index].interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.8, 0] }),
+              transform: [{ translateY: rainMotion[index].interpolate({ inputRange: [0, 1], outputRange: [-12, 145] }) }],
+            },
+          ]}
+        />
+      ))}
+
+      {isFoggy && [0, 1, 2].map((item) => (
+        <Animated.View
+          key={item}
+          style={[
+            styles.mistBand,
+            {
+              top: 82 + item * 28,
+              opacity: 0.25 + item * 0.08,
+              transform: [{
+                translateX: mistMotion.interpolate({
+                  inputRange: [-1, 1],
+                  outputRange: item % 2 === 0 ? [-travel * 0.55, travel * 0.55] : [travel * 0.55, -travel * 0.55],
+                }),
+              }],
+            },
+          ]}
+        />
+      ))}
 
       {!isRainy && !isFoggy && isDay && (
         <Animated.Text
@@ -135,11 +217,40 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     overflow: 'hidden',
   },
+  sun: {
+    position: 'absolute',
+    top: 24,
+    right: 34,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: '#F7C987',
+    shadowColor: '#F4B76D',
+    shadowOpacity: 0.45,
+    shadowRadius: 18,
+    elevation: 4,
+  },
   cloud: {
     position: 'absolute',
     top: 18,
     left: '36%',
     fontSize: 31,
+  },
+  raindrop: {
+    position: 'absolute',
+    top: 65,
+    width: 2,
+    height: 17,
+    borderRadius: 2,
+    backgroundColor: '#7797A0',
+  },
+  mistBand: {
+    position: 'absolute',
+    left: '-20%',
+    width: '140%',
+    height: 22,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.72)',
   },
   birds: {
     position: 'absolute',
