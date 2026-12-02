@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getCurrentLocation } from '@/services/locationService';
 import { CurrentWeather, getCurrentWeather } from '@/services/weatherService';
+import NatureAtmosphere from '@/components/nature-atmosphere';
 
 export default function HomeScreen() {
   const [search, setSearch] = useState('');
@@ -71,8 +72,7 @@ export default function HomeScreen() {
 
         {/* Nature Hero */}
         <View style={styles.hero}>
-          <Text style={styles.sky}>☀️       ☁️     🕊️</Text>
-          <Text style={styles.birds}>🦋                 🐦</Text>
+          <NatureAtmosphere weatherCode={weather?.weatherCode} isDay={weather?.isDay} />
           <Text style={styles.welcome}>Discover the Beauty{"\n"}of Nature</Text>
           <Text style={styles.heroDescription}>
             Let your world bloom with beautiful flowers and plants.
