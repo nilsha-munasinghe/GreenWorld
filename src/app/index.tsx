@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -6,11 +6,54 @@ import {
   ScrollView,
   StyleSheet,
   StatusBar,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { getCurrentLocation } from '@/services/locationService';
+import { CurrentWeather, getCurrentWeather } from '@/services/weatherService';
 
 export default function HomeScreen() {
   const [search, setSearch] = useState('');
+  const [weather, setWeather] = useState<CurrentWeather | null>(null);
+  const [weatherLoading, setWeatherLoading] = useState(true);
+  const [weatherError, setWeatherError] = useState('');
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function loadWeather() {
+      try {
+        setWeatherLoading(true);
+        setWeatherError('');
+
+        const location = await getCurrentLocation();
+        const currentWeather = await getCurrentWeather(
+          location.latitude,
+          location.longitude,
+        );
+
+        if (isActive) {
+          setWeather(currentWeather);
+        }
+      } catch (error) {
+        if (isActive) {
+          setWeatherError(
+            'Weather is unavailable. Please allow location access and try again.',
+          );
+        }
+      } finally {
+        if (isActive) {
+          setWeatherLoading(false);
+        }
+      }
+    }
+
+    loadWeather();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -35,7 +78,34 @@ export default function HomeScreen() {
             Let your world bloom with beautiful flowers and plants.
           </Text>
           <Text style={styles.nature}>🌿  🌸  🌼  🪴  🌷  🌿</Text>
-          <Text style={styles.weather}>☁️  Your nature experience starts here</Text>
+
+          {/* Live Weather */}
+          <View style={styles.weatherCard}>
+            <Text style={styles.weatherHeading}>YOUR LOCAL WEATHER</Text>
+            {weatherLoading ? (
+              <View style={styles.weatherMessage}>
+                <ActivityIndicator color="#344536" />
+                <Text style={styles.weatherMessageText}>Finding your local weather...</Text>
+              </View>
+            ) : weather ? (
+              <>
+                <View style={styles.weatherMain}>
+                  <Text style={styles.weatherIcon}>{weather.icon}</Text>
+                  <View>
+                    <Text style={styles.temperature}>{weather.temperature}°C</Text>
+                    <Text style={styles.weatherDescription}>{weather.description}</Text>
+                  </View>
+                </View>
+                <View style={styles.weatherDetails}>
+                  <Text style={styles.weatherDetail}>Feels like {weather.feelsLike}°C</Text>
+                  <Text style={styles.weatherDetail}>Humidity {weather.humidity}%</Text>
+                  <Text style={styles.weatherDetail}>Wind {weather.windSpeed} km/h</Text>
+                </View>
+              </>
+            ) : (
+              <Text style={styles.weatherMessageText}>{weatherError}</Text>
+            )}
+          </View>
         </View>
 
         {/* Search */}
@@ -175,10 +245,60 @@ const styles = StyleSheet.create({
     fontSize: 27,
     marginTop: 20,
   },
-  weather: {
+  weatherCard: {
+    width: '100%',
+    backgroundColor: '#F7F7F0',
+    borderRadius: 18,
+    padding: 15,
+    marginTop: 18,
+  },
+  weatherHeading: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+    color: '#82977A',
+  },
+  weatherMain: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  weatherIcon: {
+    fontSize: 42,
+    marginRight: 13,
+  },
+  temperature: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#344536',
+  },
+  weatherDescription: {
+    fontSize: 13,
+    color: '#536B55',
+    marginTop: 2,
+  },
+  weatherDetails: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginTop: 14,
+    gap: 8,
+  },
+  weatherDetail: {
+    fontSize: 10,
+    color: '#536B55',
+  },
+  weatherMessage: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 12,
+    gap: 10,
+  },
+  weatherMessageText: {
     fontSize: 11,
     color: '#536B55',
-    marginTop: 12,
+    marginTop: 10,
+    lineHeight: 18,
   },
   searchBox: {
     flexDirection: 'row',
