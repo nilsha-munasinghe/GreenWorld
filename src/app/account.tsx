@@ -46,9 +46,9 @@ export default function AccountScreen() {
     <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={styles.eyebrow}>YOUR GREENWORLD ACCOUNT</Text>
-          <Text style={styles.title}>{user ? 'Welcome back 🌿' : 'A little space for you'}</Text>
-          <Text style={styles.subtitle}>{user ? 'Your garden journey is connected.' : 'Sign in or create an account to keep your garden close.'}</Text>
+          <Text style={styles.eyebrow}>YOUR FLORAL STUDIO ACCOUNT</Text>
+          <Text style={styles.title}>{user ? 'Welcome back 🌿' : 'Welcome to our floral studio'}</Text>
+          <Text style={styles.subtitle}>{user ? 'Your floral orders and enquiries start here.' : 'Sign in or create an account to manage your floral orders.'}</Text>
 
           {user ? (
             <View style={styles.panel}>
@@ -73,7 +73,7 @@ export default function AccountScreen() {
               <Text style={styles.privacy}>Your account is securely managed with Firebase Authentication.</Text>
             </View>
           )}
-          <Text style={styles.footer}>Grow gently. Bloom beautifully. 💚</Text>
+          <Text style={styles.footer}>Thank you for letting us be part of your special moments. ♡</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -81,27 +81,27 @@ export default function AccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F7F7F0' },
+  screen: { flex: 1, backgroundColor: '#F8F4EE' },
   flex: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center', padding: 23 },
-  eyebrow: { color: '#82977A', fontSize: 9, fontWeight: '800', letterSpacing: 1.6, textAlign: 'center' },
-  title: { color: '#344536', fontSize: 27, fontWeight: '800', textAlign: 'center', marginTop: 10 },
-  subtitle: { color: '#71836D', fontSize: 12, textAlign: 'center', lineHeight: 19, marginTop: 9, marginBottom: 25 },
-  panel: { backgroundColor: '#FFFFFF', borderRadius: 23, padding: 20, shadowColor: '#344536', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.07, shadowRadius: 15, elevation: 3 },
-  switchRow: { flexDirection: 'row', backgroundColor: '#EEF1E9', borderRadius: 13, padding: 4, marginBottom: 23 },
+  eyebrow: { color: '#A58D82', fontSize: 9, fontWeight: '800', letterSpacing: 1.6, textAlign: 'center' },
+  title: { color: '#45352F', fontSize: 27, fontWeight: '800', textAlign: 'center', marginTop: 10 },
+  subtitle: { color: '#9A8178', fontSize: 12, textAlign: 'center', lineHeight: 19, marginTop: 9, marginBottom: 25 },
+  panel: { backgroundColor: '#FFFFFF', borderRadius: 23, padding: 20, shadowColor: '#45352F', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.07, shadowRadius: 15, elevation: 3 },
+  switchRow: { flexDirection: 'row', backgroundColor: '#F4EAE4', borderRadius: 13, padding: 4, marginBottom: 23 },
   switchButton: { flex: 1, alignItems: 'center', paddingVertical: 11, borderRadius: 10 },
-  switchActive: { backgroundColor: '#344536' },
-  switchText: { color: '#536B55', fontSize: 12, fontWeight: '700' },
+  switchActive: { backgroundColor: '#45352F' },
+  switchText: { color: '#705A53', fontSize: 12, fontWeight: '700' },
   switchTextActive: { color: '#FFFFFF' },
-  label: { color: '#344536', fontSize: 11, fontWeight: '700', marginBottom: 8, marginTop: 10 },
-  input: { height: 49, borderWidth: 1, borderColor: '#DCE6D8', borderRadius: 12, paddingHorizontal: 13, color: '#344536', fontSize: 13, backgroundColor: '#FBFCF8' },
-  primaryButton: { height: 51, backgroundColor: '#344536', borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 23 },
+  label: { color: '#45352F', fontSize: 11, fontWeight: '700', marginBottom: 8, marginTop: 10 },
+  input: { height: 49, borderWidth: 1, borderColor: '#E8CFCB', borderRadius: 12, paddingHorizontal: 13, color: '#45352F', fontSize: 13, backgroundColor: '#FFFEFC' },
+  primaryButton: { height: 51, backgroundColor: '#45352F', borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 23 },
   primaryText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
   pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
   disabled: { opacity: 0.65 },
-  privacy: { color: '#82977A', fontSize: 10, textAlign: 'center', lineHeight: 16, marginTop: 16 },
+  privacy: { color: '#A58D82', fontSize: 10, textAlign: 'center', lineHeight: 16, marginTop: 16 },
   avatar: { fontSize: 48, textAlign: 'center' },
-  signedTitle: { color: '#344536', fontSize: 18, fontWeight: '800', textAlign: 'center', marginTop: 10 },
-  email: { color: '#71836D', fontSize: 12, textAlign: 'center', marginTop: 7 },
-  footer: { color: '#82977A', fontSize: 11, textAlign: 'center', marginTop: 28 },
+  signedTitle: { color: '#45352F', fontSize: 18, fontWeight: '800', textAlign: 'center', marginTop: 10 },
+  email: { color: '#9A8178', fontSize: 12, textAlign: 'center', marginTop: 7 },
+  footer: { color: '#A58D82', fontSize: 11, textAlign: 'center', marginTop: 28 },
 });
