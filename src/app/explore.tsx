@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFavorites } from '@/context/favorites-context';
@@ -13,6 +14,7 @@ const products = [
 ];
 const categories=['All','Bouquets','Flowers','Custom','Decor'];
 export default function ExploreScreen(){
+ const router=useRouter();
  const [filter,setFilter]=useState('All'); const [query,setQuery]=useState('');
  const {isFavorite,toggleFavorite}=useFavorites();
  const visible=useMemo(()=>products.filter(p=>(filter==='All'||p.category===filter)&&`${p.name} ${p.description}`.toLowerCase().includes(query.trim().toLowerCase())),[filter,query]);
@@ -23,7 +25,7 @@ export default function ExploreScreen(){
   <Text style={styles.count}>{visible.length} items</Text>
   <View style={styles.grid}>{visible.map((item)=> <View key={item.id} style={styles.card}>
    <View style={styles.imageWrap}><Image source={{uri:item.image}} style={styles.image}/><Pressable onPress={()=>toggleFavorite(item.id)} style={styles.heart}><Text style={styles.heartText}>{isFavorite(item.id)?'♥':'♡'}</Text></Pressable></View>
-   <View style={styles.info}><Text style={styles.category}>{item.category.toUpperCase()}</Text><Text style={styles.name}>{item.name}</Text><Text style={styles.description}>{item.description}</Text><Text style={styles.price}>{item.price}</Text><Pressable style={styles.orderButton} onPress={()=>{}}><Text style={styles.orderText}>Enquire now</Text></Pressable></View>
+   <View style={styles.info}><Text style={styles.category}>{item.category.toUpperCase()}</Text><Text style={styles.name}>{item.name}</Text><Text style={styles.description}>{item.description}</Text><Text style={styles.price}>{item.price}</Text><Pressable style={styles.orderButton} onPress={()=>router.push('/garden')}><Text style={styles.orderText}>Enquire now</Text></Pressable></View>
   </View>)}</View>
   {visible.length===0&&<Text style={styles.empty}>No matching flowers found.</Text>}
   <Text style={styles.note}>Prices are confirmed according to flower availability, size and your custom requirements.</Text>
